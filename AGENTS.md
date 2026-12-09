@@ -52,6 +52,11 @@ This file holds only the rules that must never be missed.
 - Sensorless `driver_SGT` depends on homing speed and current. Retune after
   changing either, and pick a value biased away from an early stop, which
   silently sets a wrong X origin.
+- `driver_SGT` must be validated with warm motors, not just cold. At SGT 1 cold
+  homing repeated exactly, but after hard moves X homed late (motor skipped
+  against the frame, origin ~0.6 mm off) and invalidated a `TEST_SPEED` run. SGT
+  0 stayed exact. In `TEST_SPEED`, an equal shift on both CoreXY motors is an X
+  shift, which sensorless homing can fake; check cold homing repeatability first.
 - A temporary test configuration (such as the Beacon Contact accuracy test) must
   be reverted afterward; it once left contact homing and prefixed probe commands
   active.
