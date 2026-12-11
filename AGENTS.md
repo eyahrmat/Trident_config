@@ -26,8 +26,9 @@ This file holds only the rules that must never be missed.
 - Beacon owns Klipper's probe commands; `PRINT_START` calibrates its Z offset by
   contact with the hot (150 C) nozzle.
 - Keep classic `z_tilt`, not `z_tilt_ng`.
-- X homes sensorless (StallGuard); its endstop switch is physically removed. Y
-  keeps its physical switch. Bare `G28 Z` uses Beacon proximity, not contact.
+- X and Y home on physical switches (X on `nhk:gpio13`, Y on `PC2`); sensorless
+  X was abandoned on 2026-12-08 (see Known failures). Bare `G28 Z` uses Beacon
+  proximity, not contact.
 - Ask before changing board mapping, homing behavior, probing ownership, or
   reintroducing a toolchanger.
 
@@ -47,16 +48,13 @@ This file holds only the rules that must never be missed.
   flashing any MCU, check whether it has Katapult (`flashtool.py -r`); a
   Katapult-layout image on a board without it will not boot. `tinyfan` has none.
   Confirm the resolved crystal and bootloader offset in the build config.
-- CoreXY: an X move drives both motors, so `home_current` must match on both
-  drivers. With only X reduced, Y dragged the gantry toward Y0 after the stall.
-- Sensorless `driver_SGT` depends on homing speed and current. Retune after
-  changing either, and pick a value biased away from an early stop, which
-  silently sets a wrong X origin.
-- `driver_SGT` must be validated with warm motors, not just cold. At SGT 1 cold
-  homing repeated exactly, but after hard moves X homed late (motor skipped
-  against the frame, origin ~0.6 mm off) and invalidated a `TEST_SPEED` run. SGT
-  0 stayed exact. In `TEST_SPEED`, an equal shift on both CoreXY motors is an X
-  shift, which sensorless homing can fake; check cold homing repeatability first.
+- Sensorless X on this gantry was unreliable and was replaced by a switch.
+  `driver_SGT` homed cleanly cold but late once the motors were warm: the motor
+  skipped against the frame and X origin was ~0.6 mm off, which also spoiled
+  `TEST_SPEED` (an equal shift on both CoreXY motors looks like an X shift).
+  Homing at higher run current also skipped. If it is ever retried: a CoreXY X
+  move drives both motors, so `home_current` must match on both drivers, and
+  `driver_SGT` must be validated with warm motors.
 - A temporary test configuration (such as the Beacon Contact accuracy test) must
   be reverted afterward; it once left contact homing and prefixed probe commands
   active.
