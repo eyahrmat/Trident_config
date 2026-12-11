@@ -55,6 +55,13 @@ This file holds only the rules that must never be missed.
   Homing at higher run current also skipped. If it is ever retried: a CoreXY X
   move drives both motors, so `home_current` must match on both drivers, and
   `driver_SGT` must be validated with warm motors.
+- `SAVE_CONFIG` refuses to save values that are also set in an included file
+  (a PID calibration failed with "conflicts with included value"). Copy PID
+  results into `toolhead.cfg` by hand.
+- Klipper's `TEST_SPEED` compares MCU step counts after re-homing, so it is only
+  as trustworthy as homing. Check homing repeatability first. An emergency stop
+  leaves Klipper in shutdown until `FIRMWARE_RESTART`, which also reverts any
+  live `SET_TMC_CURRENT`/`SET_TMC_FIELD` change.
 - A temporary test configuration (such as the Beacon Contact accuracy test) must
   be reverted afterward; it once left contact homing and prefixed probe commands
   active.
@@ -66,7 +73,31 @@ flashing, Klipper restart, and visible behavior on the printer are separate
 milestones. Report which ones actually happened. A pushed branch is not a
 deployment, and a static patch check is not a printer fix.
 
-As of 2026-12-08 the `a4t` single-toolhead config is written but not yet
-verified on the printer: the toolhead Nitehawk's Kalico firmware, X travel to
-300 with sensorless homing, the Beacon Y 22 offset, brush and prime-line
-positions, PID, and a real print all need checking. `tinyfan` is still bypassed.
+## Measured motion limits (2026-12-11, A4T gantry)
+
+- Y resonance is a single 47-49 Hz mode, independent of belts (it does not move
+  with gantry or toolhead position), side panels, the table, and the toolhead.
+  Frame braces raised it from 47.1 to 48.7 Hz, so it is partly frame flex.
+  X resonates at ~71 Hz.
+- Input shaper (saved): X MZV 75.0 Hz, Y MZV 50.8 Hz. `max_accel: 7500` follows
+  Y's MZV recommendation (<= 7600). The XY motors (LDO-42STH48-2004MAH, 0.9 deg)
+  held 20000 mm/s^2, so acceleration is shaper-limited, not motor-limited.
+- `max_velocity: 450`. X/Y at 0.8 A stay clean at 500 mm/s (including warm,
+  15 rounds) and skip at 600. 1.2 A passed short 550 and 600 runs but skipped
+  a 15-round run at 600, so higher current was not adopted.
+- Residual Y ringing measured with the Beacon accelerometer after 100 mm moves:
+  MZV 50.8 Hz leaves 27% of unshaped ringing at 7500 mm/s^2 (4-5 um peak), 36% at
+  9000; ZV 50.0 Hz at 9000 leaves 45% (9 um peak). ZV only reduces corner
+  rounding, so keep MZV. Kalico's suggested max accel (7600) is a conservative
+  smoothing estimate; raising to ~9000 costs ~7 um ringing and ~0.16 mm
+  rounding. Settle it with a ringing-tower print, not more motor tests.
+- Belts were matched at ~120 Hz plucked on a 150 mm span; further tension does
+  not raise the Y mode because belt stretch stiffness barely depends on tension.
+
+## Status
+
+As of 2026-12-11 the `a4t` config is deployed with matching MCU firmware. X and
+Y home on switches (repeatable to 0.003 mm), and `TEST_SPEED` and resonance
+tuning are done. Not yet verified on the printer: Beacon mesh and `PRINT_START`
+with the Y 22 offset, brush and prime-line positions, hot (65 C) behavior, Panda
+Breath heating, and a real print. `tinyfan` is still bypassed.
