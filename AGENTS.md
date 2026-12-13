@@ -94,10 +94,21 @@ deployment, and a static patch check is not a printer fix.
 - Belts were matched at ~120 Hz plucked on a 150 mm span; further tension does
   not raise the Y mode because belt stretch stiffness barely depends on tension.
 
+## Max volumetric flow (owner-tested 2026-12-12, ASA at 265 C)
+
+- 0.4 mm CHT nozzle: 45 mm^3/s. Standard 0.4 mm nozzle: 33 mm^3/s.
+- Both figures already include margin; use them directly as the slicer's max
+  volumetric speed. They apply to ASA at 265 C only.
+
 ## Status
 
-As of 2026-12-11 the `a4t` config is deployed with matching MCU firmware. X and
+As of 2026-12-12 the `a4t` config is deployed with matching MCU firmware. X and
 Y home on switches (repeatable to 0.003 mm), and `TEST_SPEED` and resonance
-tuning are done. Not yet verified on the printer: Beacon mesh and `PRINT_START`
-with the Y 22 offset, brush and prime-line positions, hot (65 C) behavior, Panda
-Breath heating, and a real print. `tinyfan` is still bypassed.
+tuning are done. The umbilical hangs from a badge retractor (it snagged at the
+rear without it); 500 mm/s sweeps then lost no steps. The brush is on the bed
+frame at the rear (moves with Z); wipe position was set by eye. Prints have run
+on this config and Panda Breath heats. `PRINT_START` waits for the chamber only
+to within 10 C of target. Not yet verified: prime-line Z height, the purge and
+filament-park positions, and ringing at higher acceleration. `tinyfan` is still
+bypassed. A restart of the Klipper service once left the main MCU in "Missed
+scheduling of next digital out event"; `FIRMWARE_RESTART` cleared it.
