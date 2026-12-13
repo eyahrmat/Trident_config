@@ -79,9 +79,10 @@ deployment, and a static patch check is not a printer fix.
   with gantry or toolhead position), side panels, the table, and the toolhead.
   Frame braces raised it from 47.1 to 48.7 Hz, so it is partly frame flex.
   X resonates at ~71 Hz.
-- Input shaper (saved): X MZV 75.0 Hz, Y MZV 50.8 Hz. `max_accel: 7500` follows
-  Y's MZV recommendation (<= 7600). The XY motors (LDO-42STH48-2004MAH, 0.9 deg)
-  held 20000 mm/s^2, so acceleration is shaper-limited, not motor-limited.
+- Input shaper (saved): X MZV 75.0 Hz, Y MZV 50.8 Hz. `max_accel: 10000` comes from
+  ringing-tower prints (below), above Kalico's conservative MZV suggestion
+  (<= 7600). The XY motors (LDO-42STH48-2004MAH, 0.9 deg) held 20000 mm/s^2 in
+  short tests.
 - `max_velocity: 450`. X/Y at 0.8 A stay clean at 500 mm/s (including warm,
   15 rounds) and skip at 600. 1.2 A passed short 550 and 600 runs but skipped
   a 15-round run at 600, so higher current was not adopted.
@@ -90,7 +91,10 @@ deployment, and a static patch check is not a printer fix.
   9000; ZV 50.0 Hz at 9000 leaves 45% (9 um peak). ZV only reduces corner
   rounding, so keep MZV. Kalico's suggested max accel (7600) is a conservative
   smoothing estimate; raising to ~9000 costs ~7 um ringing and ~0.16 mm
-  rounding. Settle it with a ringing-tower print, not more motor tests.
+  rounding. Ringing towers (ASA,
+  0.4 CHT) then looked clean at 120 mm/s from 5000 to 11000 and at 300 mm/s from
+  7500 to 13500 mm/s^2, so the owner set `max_accel: 10000` (2026-12-12). 13500
+  was not adopted: it has no long skip test.
 - Belts were matched at ~120 Hz plucked on a 150 mm span; further tension does
   not raise the Y mode because belt stretch stiffness barely depends on tension.
 
@@ -109,6 +113,6 @@ rear without it); 500 mm/s sweeps then lost no steps. The brush is on the bed
 frame at the rear (moves with Z); wipe position was set by eye. Prints have run
 on this config and Panda Breath heats. `PRINT_START` waits for the chamber only
 to within 10 C of target. Not yet verified: prime-line Z height, the purge and
-filament-park positions, and ringing at higher acceleration. `tinyfan` is still
+filament-park positions. `tinyfan` is still
 bypassed. A restart of the Klipper service once left the main MCU in "Missed
 scheduling of next digital out event"; `FIRMWARE_RESTART` cleared it.
