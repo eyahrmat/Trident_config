@@ -104,6 +104,20 @@ deployment, and a static patch check is not a printer fix.
 - Both figures already include margin; use them directly as the slicer's max
   volumetric speed. They apply to ASA at 265 C only.
 
+## Calibration results (2026-12-13)
+
+- Pressure advance, read by eye from pattern-print photos (about +/-0.005):
+  0.040 falling to 0.023 as flow and acceleration rise. The table is in
+  `llmContext`.
+- Ringing tower at 300 mm/s, 10000-20000 mm/s^2, PA fixed at 0.03: no layer
+  shifts seen, but the seam notch tore open from about 13000-15000. The cause is
+  unknown; PA calibration did not point to PA. `max_accel` stays 10000.
+- Beacon contact repeatability is poor: 14 um range over 10 taps after a nozzle
+  wipe (26 um with ooze), against the 8 um default sample tolerance.
+  `PROBE_ACCURACY` ignores `PROBE_METHOD=contact`; test with `PROBE`.
+- Orca clamps acceleration to its machine limits. Check a calibration file's
+  `SET_VELOCITY_LIMIT` lines before trusting a result above them.
+
 ## Status
 
 As of 2026-12-12 the `a4t` config is deployed with matching MCU firmware. X and
